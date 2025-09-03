@@ -9,6 +9,7 @@ defmodule Util do
       Util.mostrar_mensaje("Hola mundo")
   """
   def mostrar_mensaje(mensaje) do
+    IO.puts(mensaje)
     System.cmd("python3", ["mostrar_mensaje.py", mensaje])
   end
 
@@ -30,6 +31,7 @@ defmodule Util do
     case System.cmd("java", ["-cp", ".", "Formulario", "input", mensaje]) do
       {output, 0} ->
         String.trim(output)
+
       {_error, _code} ->
         nil
     end
@@ -53,11 +55,17 @@ defmodule Util do
         |> String.trim()
         |> Integer.parse()
         |> case do
-          {int, ""} -> int
-          _ -> mostrar_error("Error, se espera un número entero."); ingresar(mensaje, :entero)
+          {int, ""} ->
+            int
+
+          _ ->
+            mostrar_error("Error, se espera un número entero.")
+            ingresar(mensaje, :entero)
         end
+
       {_error, _code} ->
-        mostrar_error("Error al ingresar el entero."); ingresar(mensaje, :entero)
+        mostrar_error("Error al ingresar el entero.")
+        ingresar(mensaje, :entero)
     end
   end
 
@@ -72,11 +80,17 @@ defmodule Util do
         |> String.trim()
         |> Float.parse()
         |> case do
-          {float, ""} -> float
-          _ -> mostrar_error("Error, se espera un número real."); ingresar(mensaje, :real)
+          {float, ""} ->
+            float
+
+          _ ->
+            mostrar_error("Error, se espera un número real.")
+            ingresar(mensaje, :real)
         end
+
       {_error, _code} ->
-        mostrar_error("Error al ingresar el número real."); ingresar(mensaje, :real)
+        mostrar_error("Error al ingresar el número real.")
+        ingresar(mensaje, :real)
     end
   end
 

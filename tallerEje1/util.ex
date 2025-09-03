@@ -1,14 +1,13 @@
 defmodule Util do
   @doc """
   Muestra un mensaje utilizando un script externo de Python.
-
   ## Parámetros
-    - mensaje: El mensaje a mostrar.
-
+  - mensaje: El mensaje a mostrar.
   ## Ejemplo
-      Util.mostrar_mensaje("Hola mundo")
+  Util.mostrar_mensaje("Hola mundo")
   """
   def mostrar_mensaje(mensaje) do
+    IO.puts(mensaje)
     System.cmd("python3", ["mostrar_mensaje.py", mensaje])
   end
 
@@ -18,13 +17,11 @@ defmodule Util do
 
   @doc """
   Solicita al usuario que ingrese un texto.
-
   ## Parámetros
-    - mensaje: El mensaje a mostrar como prompt.
-    - :texto: Indica que se espera un texto.
-
+  - mensaje: El mensaje a mostrar como prompt.
+  - :texto: Indica que se espera un texto.
   ## Ejemplo
-      Util.ingresar("Ingrese su nombre", :texto)
+  Util.ingresar("Ingrese su nombre", :texto)
   """
   def ingresar(mensaje, :texto) do
     case System.cmd("java", ["-cp", ".", "Formulario", "input", mensaje]) do
@@ -38,13 +35,11 @@ defmodule Util do
   @doc """
   Solicita al usuario que ingrese un número entero. Si la entrada no es válida,
   muestra un error y vuelve a solicitar la entrada.
-
   ## Parámetros
-    - mensaje: El mensaje a mostrar como prompt.
-    - :entero: Indica que se espera un entero.
-
+  - mensaje: El mensaje a mostrar como prompt.
+  - :entero: Indica que se espera un entero.
   ## Ejemplo
-      Util.ingresar("Ingrese su edad", :entero)
+  Util.ingresar("Ingrese su edad", :entero)
   """
   def ingresar(mensaje, :entero) do
     case System.cmd("java", ["-cp", ".", "Formulario", "input", mensaje]) do
@@ -54,40 +49,52 @@ defmodule Util do
         |> Integer.parse()
         |> case do
           {int, ""} -> int
-          _ -> mostrar_error("Error, se espera un número entero."); ingresar(mensaje, :entero)
+          _ ->
+            mostrar_error("Error, se espera un número entero.")
+            ingresar(mensaje, :entero)
         end
       {_error, _code} ->
-        mostrar_error("Error al ingresar el entero."); ingresar(mensaje, :entero)
+        mostrar_error("Error al ingresar el entero.")
+        ingresar(mensaje, :entero)
     end
   end
 
   @doc """
   Solicita al usuario que ingrese un número real mostrando el `mensaje` dado.
   Valida la entrada y repite hasta que sea válida.
+  Acepta tanto números enteros como decimales (ej: 5, 5.0, 5.25).
   """
   def ingresar(mensaje, :real) do
     case System.cmd("java", ["-cp", ".", "Formulario", "input", mensaje]) do
       {output, 0} ->
-        output
-        |> String.trim()
-        |> Float.parse()
-        |> case do
-          {float, ""} -> float
-          _ -> mostrar_error("Error, se espera un número real."); ingresar(mensaje, :real)
+        trimmed_output = String.trim(output)
+
+        # Primero intentamos parsear como float
+        case Float.parse(trimmed_output) do
+          {float, ""} ->
+            float
+          _ ->
+            # Si falla el float, intentamos como entero y lo convertimos a float
+            case Integer.parse(trimmed_output) do
+              {int, ""} ->
+                int * 1.0  # Convertir entero a float
+              _ ->
+                mostrar_error("Error, se espera un número real (ej: 5.25, 10, 3.14).")
+                ingresar(mensaje, :real)
+            end
         end
       {_error, _code} ->
-        mostrar_error("Error al ingresar el número real."); ingresar(mensaje, :real)
+        mostrar_error("Error al ingresar el número real.")
+        ingresar(mensaje, :real)
     end
   end
 
   @doc """
   Muestra un mensaje de error en la salida estándar de error.
-
   ## Parámetros
-    - mensaje: El mensaje de error a mostrar.
-
+  - mensaje: El mensaje de error a mostrar.
   ## Ejemplo
-      Util.mostrar_error("Ocurrió un error")
+  Util.mostrar_error("Ocurrió un error")
   """
   def mostrar_error(mensaje) do
     IO.puts(:standard_error, mensaje)

@@ -9,6 +9,7 @@ defmodule Util do
       Util.mostrar_mensaje("Hola mundo")
   """
   def mostrar_mensaje(mensaje) do
+    IO.puts(mensaje)
     System.cmd("python3", ["mostrar_mensaje.py", mensaje])
   end
 

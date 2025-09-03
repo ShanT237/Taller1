@@ -10,8 +10,8 @@ defmodule Peaje do
 
     # Solicita el tipo de vehículo (texto: Carro, Moto o Camion)
     tipo =
-      "Ingrese el tipo de vehiculo ( Carro, Moto, Camion)"
-      |> Util.ingresar(:texto)
+      "Ingrese el tipo de vehiculo ( Carro, Moto, Camión)"
+      |> Util.ingresar(:vehiculo)
 
     # Solicita el peso del vehículo en toneladas (entrada numérica real)
     peso =
